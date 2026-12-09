@@ -40,6 +40,13 @@
             "groupName": "astro"
         },
         {
+            "matchPackageNames": [
+                "stylelint",
+                "/^stylelint-/"
+            ],
+            "groupName": "stylelint"
+        },
+        {
             "matchManagers": [
                 "github-actions"
             ],
