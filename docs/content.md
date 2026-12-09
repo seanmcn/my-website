@@ -141,9 +141,9 @@ checks** status on the latest commit, then merge the PR.
 The repository needs an Actions secret called `OPENAI_API_KEY`. The workflow
 uses it for same-repository, content-only PRs. Give branch write access only
 to trusted collaborators and integrations. Fork PRs use normal CI and are
-ineligible for automatic image generation. To retry, open **Actions →
-Content: publish library posts → Run workflow**, choose `main`, and enter the open
-PR number. The retry uses the current PR head. GitHub suppresses PR workflow
+ineligible for automatic image generation. To retry, open **Actions → Auto:
+Publish library posts → Run workflow**, choose `main`, and enter the open PR
+number. The retry uses the current PR head. GitHub suppresses PR workflow
 events from the Actions bot's push, so the publishing run checks the
 resulting commit directly.
 

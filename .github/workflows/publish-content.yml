@@ -7,7 +7,7 @@
 # It only acts on PRs from this repository that change nothing but Markdown
 # and images in content/blog/. Re-run it by hand for an open PR with
 # "Run workflow" and the PR number. See docs/content.md.
-name: 'Content: publish library posts'
+name: 'Auto: Publish library posts'
 
 on:
   pull_request:

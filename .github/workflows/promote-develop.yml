@@ -4,7 +4,7 @@
 #
 # It refuses if main has a commit develop lacks, since a fast-forward would
 # drop it; get that commit onto develop first. See docs/deployment.md.
-name: 'Release: develop to main'
+name: 'Manual: Release develop to main'
 
 on:
   workflow_dispatch:

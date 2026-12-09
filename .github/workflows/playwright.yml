@@ -1,6 +1,6 @@
 # Automatic: lints, runs the unit tests, then the Playwright suite, on every
 # PR and on every push to main and develop. See docs/testing.md.
-name: 'Tests: lint, unit and Playwright'
+name: 'Auto: Tests (lint, unit, Playwright)'
 
 on:
   push:
