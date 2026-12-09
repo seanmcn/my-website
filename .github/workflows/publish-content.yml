@@ -2,7 +2,7 @@ name: Publish library content
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     types: [opened, synchronize, reopened]
     paths:
       - 'content/blog/**/*.md'
@@ -29,7 +29,8 @@ jobs:
     if: >-
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+      (github.event_name == 'workflow_dispatch' &&
+       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -47,7 +48,8 @@ jobs:
           [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" |
             jq -r --arg repo "$GITHUB_REPOSITORY" '
-              select(.state == "open" and .base.ref == "main" and
+              select(.state == "open" and
+                     (.base.ref == "main" or .base.ref == "develop") and
                      .head.repo.full_name == $repo)
               | "head=\(.head.sha)\nbase=\(.base.sha)\nbranch=\(.head.ref)"
             ' >> "$GITHUB_OUTPUT"
