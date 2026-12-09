@@ -1,0 +1,68 @@
+name: Promote develop
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote-develop
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Fast-forward main to develop
+        run: |
+          set -euo pipefail
+
+          git fetch --quiet origin \
+            +refs/heads/main:refs/remotes/origin/main \
+            +refs/heads/develop:refs/remotes/origin/develop
+
+          main_sha=$(git rev-parse origin/main)
+          develop_sha=$(git rev-parse origin/develop)
+
+          if [ "$main_sha" = "$develop_sha" ]; then
+            echo "main already matches develop ($(git rev-parse --short "$main_sha")) - nothing to promote."
+            exit 0
+          fi
+
+          # Only fast-forward: if main has commits develop lacks, promoting
+          # would drop them, so stop and let a human sort it out.
+          if ! git merge-base --is-ancestor "$main_sha" "$develop_sha"; then
+            echo "::error::main has commits that are not on develop - refusing to promote."
+            {
+              echo "### main not promoted"
+              echo
+              echo "These commits exist only on main, so a fast-forward is impossible:"
+              echo
+              echo '```'
+              git log --oneline "$develop_sha..$main_sha"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          promoted=$(git log --oneline "$main_sha..$develop_sha")
+
+          git push --force-with-lease=refs/heads/main:"$main_sha" \
+            origin "$develop_sha":refs/heads/main
+
+          echo "main fast-forwarded to develop ($(git rev-parse --short "$develop_sha"))."
+          {
+            echo "### develop promoted to main"
+            echo
+            echo "\`main\` moved from \`$(git rev-parse --short "$main_sha")\` to \`$(git rev-parse --short "$develop_sha")\`:"
+            echo
+            echo '```'
+            echo "$promoted"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
