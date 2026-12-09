@@ -65,6 +65,22 @@ such as `keywords` is caught rather than silently ignored.
   `featured` and the `featured*` fields. Until the image exists, the build
   reports the missing `featured`.
 
+### How related items are chosen
+
+Each item page shows up to three related items: the `related` slugs first, then
+the best-scoring other items (`src/lib/related.mjs`). The score rewards:
+
+- **Shared topics**: the same series counts most, then shared tags, then the
+  same category. A tag on few items counts for more than a common one such as
+  `how-to`, and a tag used only once can never match, so reusing tags matters.
+- **Posts**: a post gets a small bonus. A clearly related note or find still
+  wins, but among weak or unrelated matches the pick is a post.
+- **Newer items**: an item older than the page loses a little score per year.
+  On pages from 2023 on, items from before 2023 lose most of their score, so
+  they appear only when they're strongly related.
+
+When the scoring picks badly for a page, list the right items in `related`.
+
 ## Starting a new item
 
 Create `content/blog/YYYY/MM/name.md` (or `.mdx` for components):

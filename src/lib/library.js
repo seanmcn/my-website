@@ -1,5 +1,6 @@
 import {getCollection} from 'astro:content';
 import readingTime from 'reading-time';
+import {relatedItems} from './related.mjs';
 
 /*
  * Everything gatsby-node.mjs computed per item and passed through page
@@ -85,115 +86,6 @@ export function excerpt(entry, length = 190) {
   }
 
   return `${text.slice(0, text.lastIndexOf(' ', length))}…`;
-}
-
-function scoreRelatedPost(current, candidate) {
-  if (current.id === candidate.id) {
-    return null;
-  }
-
-  const currentSeries = normaliseValue(current.data.series);
-  const candidateSeries = normaliseValue(candidate.data.series);
-  const currentTags = new Set(normaliseList(current.data.tags));
-  const candidateTags = normaliseList(candidate.data.tags);
-  const currentCategory = normaliseValue(current.data.category);
-  const candidateCategory = normaliseValue(candidate.data.category);
-  const currentTitleTokens = new Set(
-      normaliseValue(current.data.title).split(/\W+/).filter(Boolean),
-  );
-  const candidateTitleTokens = normaliseValue(candidate.data.title)
-      .split(/\W+/)
-      .filter(Boolean);
-
-  let score = 0;
-  let reason = 'Recent post';
-
-  if (currentSeries && currentSeries === candidateSeries) {
-    score += 100;
-    reason = 'Same series';
-  }
-
-  const sharedTags = candidateTags.filter(tag => currentTags.has(tag));
-  if (sharedTags.length > 0) {
-    score += sharedTags.length * 24;
-    if (reason !== 'Same series') {
-      reason = 'Shared tags';
-    }
-  }
-
-  if (currentCategory && currentCategory === candidateCategory) {
-    score += 14;
-    if (reason === 'Recent post') {
-      reason = 'Same category';
-    }
-  }
-
-  const sharedTitleTokens = candidateTitleTokens.filter(token =>
-    token.length > 2 && currentTitleTokens.has(token),
-  );
-  score += Math.min(sharedTitleTokens.length, 4) * 2;
-
-  const ageInDays = Math.max(
-      0,
-      (Date.now() - candidate.data.date.getTime()) / (1000 * 60 * 60 * 24),
-  );
-  score += Math.max(0, 8 - Math.floor(ageInDays / 365));
-
-  return {score, reason};
-}
-
-function toRelated(entry, reason) {
-  return {
-    title: entry.data.title,
-    slug: entry.data.slug,
-    type: entry.data.type,
-    featured: entry.data.featured,
-    reason,
-  };
-}
-
-function buildRelatedPosts(current, items) {
-  const bySlug = new Map(items.map(item => [item.data.slug, item]));
-  const editorialSlugs = current.data.related;
-  const notEditorial = item => !editorialSlugs.includes(item.data.slug);
-  const others = items.filter(item => item.id !== current.id);
-
-  const editorial = editorialSlugs
-      .map(slug => bySlug.get(slug))
-      .filter(Boolean)
-      .map(item => toRelated(item, 'Hand-picked'));
-
-  const scored = others
-      .map(item => ({item, scored: scoreRelatedPost(current, item)}))
-      .filter(({scored}) => scored && scored.score > 0)
-      .filter(({item}) => notEditorial(item))
-      .sort((a, b) => b.scored.score - a.scored.score)
-      .slice(0, 6)
-      .map(({item, scored}) => toRelated(item, scored.reason));
-
-  const sameCategory = others
-      .filter(item => normaliseValue(item.data.category) ===
-        normaliseValue(current.data.category))
-      .filter(notEditorial)
-      .map(item => toRelated(item, 'Same category'));
-
-  const recent = others
-      .filter(notEditorial)
-      .map(item => toRelated(item, 'Recent post'));
-
-  const merged = [];
-  const seen = new Set();
-
-  [...editorial, ...scored, ...sameCategory, ...recent].forEach((related) => {
-    if (seen.has(related.slug) || merged.length >= 3) {
-      return;
-    }
-
-    seen.add(related.slug);
-    merged.push(related);
-  });
-
-  return merged;
 }
 
 function sortSeriesPosts(seriesPosts = []) {
@@ -490,7 +382,7 @@ export async function searchIndexEntries() {
 export function itemContext(item, items) {
   return {
     readingTime: readingTimeMinutes(item.body),
-    relatedPosts: buildRelatedPosts(item, items),
+    relatedPosts: relatedItems(item, items),
     ...buildSeriesContext(item, items),
   };
 }
