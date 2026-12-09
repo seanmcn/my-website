@@ -1,4 +1,10 @@
-name: Promote develop
+# Manual: releases develop to production. Press "Run workflow" in the Actions
+# tab to fast-forward main to develop, the same commits with no PR and no
+# merge commit. Amplify then deploys main to seanmcn.com.
+#
+# It refuses if main has a commit develop lacks, since a fast-forward would
+# drop it; get that commit onto develop first. See docs/deployment.md.
+name: 'Release: develop to main'
 
 on:
   workflow_dispatch:

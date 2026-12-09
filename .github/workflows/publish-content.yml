@@ -1,13 +1,13 @@
-# Gets a library pull request ready to merge. When a PR into main or develop
-# adds or edits a post under content/blog/, this generates any missing
-# featured images, commits them to the PR branch, then validates the
-# frontmatter and builds the site, reporting the result as the
+# Automatic, on library PRs. Gets a library pull request ready to merge. When
+# a PR into main or develop adds or edits a post under content/blog/, this
+# generates any missing featured images, commits them to the PR branch, then
+# validates the frontmatter and builds the site, reporting the result as the
 # "Publishing / content checks" status on that commit.
 #
 # It only acts on PRs from this repository that change nothing but Markdown
 # and images in content/blog/. Re-run it by hand for an open PR with
 # "Run workflow" and the PR number. See docs/content.md.
-name: Publish library content
+name: 'Content: publish library posts'
 
 on:
   pull_request:
