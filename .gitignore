@@ -3,6 +3,8 @@ node_modules
 # Build output and Astro's generated types and content cache
 dist/
 .astro/
+# Astro build cache (optimised images, fonts); see cacheDir in astro.config.mjs
+.astro-cache/
 .DS_Store
 # IDE ignores
 .idea
