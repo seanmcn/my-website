@@ -5,7 +5,7 @@ frontend:
             commands:
                 - export NVM_DIR="$HOME/.nvm"
                 # Node 26 linux binaries need libatomic, which the Amplify AL2023 image lacks
-                - dnf install -y -q libatomic || yum install -y -q libatomic
+                - sudo dnf install -y -q libatomic || sudo yum install -y -q libatomic
                 - . "$NVM_DIR/nvm.sh"
                 - nvm install --no-progress
                 - nvm use
