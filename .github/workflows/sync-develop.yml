@@ -1,3 +1,9 @@
+# Keeps develop in step with what's released. After every push to main, this
+# resets develop to main so the next change starts from production.
+#
+# It won't discard work: if develop holds a commit with no equivalent on main,
+# it leaves develop alone and lists those commits in the run summary. Release
+# them with the "Promote develop" workflow first. See docs/deployment.md.
 name: Sync develop
 
 on:
