@@ -27,15 +27,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Astro keeps optimised images and downloaded fonts here. Restored
-      # after npm ci, which wipes node_modules, so a build only encodes
-      # images it hasn't seen. Cold, image encoding takes about 4 minutes.
+      # Astro keeps optimised images and downloaded fonts in cacheDir (see
+      # astro.config.mjs), so a build only encodes images it hasn't seen.
+      # Cold, image encoding takes about 4 minutes. Keep this path in step
+      # with cacheDir and with amplify.yml's cache paths.
       - name: Restore Astro asset cache
         uses: actions/cache@v6
         with:
-          path: |
-            node_modules/.astro/assets
-            node_modules/.astro/fonts
+          path: .astro-cache
           key: astro-assets-${{ runner.os }}-${{ github.sha }}
           restore-keys: astro-assets-${{ runner.os }}-
 
