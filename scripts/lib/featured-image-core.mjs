@@ -312,7 +312,8 @@ export async function generateImage(apiKey, prompt) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-image-1',
+        // gpt-image-1 was shut down on 2026-10-23.
+        model: 'gpt-image-2.5-sunburst',
         prompt,
         size: '1024x1024',
         quality: 'medium',
