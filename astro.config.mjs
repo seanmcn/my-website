@@ -17,6 +17,10 @@ import redirects from './src/integrations/redirects.mjs';
 export default defineConfig({
   site: 'https://seanmcn.com',
   trailingSlash: 'always',
+  // Optimised images and downloaded fonts are cached here between builds.
+  // The default sits in node_modules, which `npm ci` wipes on every Amplify
+  // build, so every image was re-optimised each time. amplify.yml caches it.
+  cacheDir: './.astro-cache',
   // Each page has one stylesheet of 4-9 KB compressed (see
   // src/styles/base.scss). Inlined, it arrives with the HTML instead of
   // blocking the first paint on a second request. Most visits land on a
