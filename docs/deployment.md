@@ -10,19 +10,24 @@ default Amplify build image and the configuration in `amplify.yml`.
 
 ## Releasing
 
-Changes land on `develop` first. To release them, open **Actions → Release:
-develop to main → Run workflow** (`.github/workflows/promote-develop.yml`). It
-fast-forwards `main` to `develop`, so production gets the same commits with no
-PR and no merge commit, and Amplify deploys `main`. If `main` holds a commit
-`develop` lacks, it refuses and lists that commit; get it onto `develop` first.
+Workflow names start with **Manual:** when you run them and **Auto:** when they
+run by themselves.
+
+Changes land on `develop` first. To release them, open **Actions → Manual:
+Release develop to main → Run workflow**
+(`.github/workflows/promote-develop.yml`). It fast-forwards `main` to
+`develop`, so production gets the same commits with no PR and no merge commit,
+and Amplify deploys `main`. If `main` holds a commit `develop` lacks, it
+refuses and lists that commit; get it onto `develop` first.
 
 ## Keeping `develop` in step
 
-`.github/workflows/sync-develop.yml` (**Release: sync develop with main**) runs
-by itself on every push to `main`; there's nothing to press. It resets
-`develop` to `main`, so the next change starts from what's released. If `develop` holds a commit that has no equivalent on `main`,
-it leaves `develop` alone and lists those commits in the run summary. Rebase
-duplicates of commits already on `main` don't count.
+`.github/workflows/sync-develop.yml` (**Auto: Sync develop with main**) runs by
+itself on every push to `main`; there's nothing to press. It resets `develop`
+to `main`, so the next change starts from what's released. If `develop` holds
+a commit that has no equivalent on `main`, it leaves `develop` alone and lists
+those commits in the run summary. Rebase duplicates of commits already on
+`main` don't count.
 
 ## Headers
 

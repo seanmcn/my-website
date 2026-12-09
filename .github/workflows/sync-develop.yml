@@ -4,8 +4,8 @@
 #
 # It won't discard work: if develop holds a commit with no equivalent on main,
 # it leaves develop alone and lists those commits in the run summary. Release
-# them with "Release: develop to main" first. See docs/deployment.md.
-name: 'Release: sync develop with main'
+# them with "Manual: Release develop to main" first. See docs/deployment.md.
+name: 'Auto: Sync develop with main'
 
 on:
   push:
