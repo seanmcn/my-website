@@ -1,0 +1,89 @@
+---
+title: "Your Anonymised Data Probably Isn't"
+type: 'post'
+date: "2026-12-09"
+slug: "2026/12/anonymised-data"
+category: 'explainers'
+tags: ['privacy', 'data', 'ai', 'security']
+related: ['2026/10/ai-environmental-impact', '2026/09/ai-hero-grill-and-wayfinder-skills', '2026/10/humanizer-and-i-have-adhd']
+summary: "A dataset with nothing but user IDs and timestamps can still hint at someone's religious practices, and AI has put that kind of analysis within almost anyone's reach."
+margins:
+  - label: 'In one line'
+    text: "Data with no names in it can still give people away, and once it's public you can't take it back."
+  - label: "Who it's for"
+    text: 'Anyone who publishes, shares or exports user data.'
+featured: 'images/featured-anonymised-data.png'
+featuredStyle: 'mascot-cartoon'
+featuredPalette: 'balanced'
+featuredPrompt: 'A cute spreadsheet with a simple face and little legs wears a masquerade mask while its shadow—made of tiny clocks—resolves into a clear fingerprint.'
+---
+
+A number of years ago, I went to a talk by a few developers from Wikipedia. I can't remember the overall topic, but part of it was about anonymising user data. One example in particular has stuck with me ever since, and it's been on my mind again lately, so I wanted to share it.
+
+## A harmless-looking table
+
+Imagine you're publishing a dataset of when users were active on your platform. Each `user_id` is randomly generated, and there are no names, email addresses or IP addresses.
+
+| user_id | timestamp |
+| ------- | --------- |
+| `8f3a1c` | 2026-11-27 14:52:09 |
+| `8f3a1c` | 2026-11-27 15:21:40 |
+| `d92e7b` | 2026-11-27 20:47:13 |
+| `d92e7b` | 2026-11-28 11:16:05 |
+| `8f3a1c` | 2026-11-28 17:24:51 |
+| `8f3a1c` | 2026-11-28 17:58:30 |
+
+Now look at `8f3a1c`. The 27th is a Friday, and they're active that afternoon, then quiet until Saturday evening. During that gap, `d92e7b` is active on Friday evening and again on Saturday morning.
+
+<StickyNote color="sky" label="The GDPR angle">
+  Under GDPR, data revealing someone's religious beliefs is "special
+  category" data, with stricter rules on using it. Swapping names for
+  random IDs doesn't take it out of scope either, as pseudonymised data
+  still counts as personal data.
+</StickyNote>
+
+One weekend on its own doesn't mean much, as they could just have been busy. If the same gap shows up every week, though, it starts to look a lot like someone observing the Jewish Sabbath, which runs from sunset on Friday to nightfall on Saturday. The example at the talk was Islamic prayer times, which can leave the same kind of gap several times a day.
+
+What I find interesting is that anyone reviewing that table for sensitive personal information wouldn't find a column called `religion`, yet the information needed to infer it is already there.
+
+## Back in 2006
+
+Big companies have got this wrong before. Netflix released over 100 million movie ratings with the names stripped out, for a competition to improve its recommendations. Researchers later showed they could match some of those records to the same people's public ratings on IMDb. Once matched, the Netflix ratings gave away things people hadn't chosen to share publicly, including their [apparent political preferences](https://arxiv.org/abs/cs/0610105).
+
+The same year, AOL released about 20 million search queries, with each user replaced by a number. Journalists at [The New York Times](https://www.nytimes.com/2006/08/09/technology/09aol.html) worked out who one of them was, a 62-year-old woman in Georgia, using nothing but her searches.
+
+## Without a name
+
+If you can tell users apart, as you can in the table above, you can build up quite a detailed profile of them without ever knowing who they are. You can then use that profile to decide how to treat them, like which content or adverts they see, based on personal characteristics they've never disclosed.
+
+<StickyNote color="amber" label="How much Likes give away">
+  A [2013 study](https://doi.org/10.1073/pnas.1218772110) used Facebook
+  Likes from over 58,000 volunteers to predict religious beliefs, sexual
+  orientation and political views.
+</StickyNote>
+
+Facebook used inferred traits to decide who could see an ad. It never asked people their race, but it assigned them an "ethnic affinity" based on the pages and posts they'd liked or engaged with. In 2016, ProPublica [bought a housing ad](https://www.propublica.org/article/facebook-lets-advertisers-exclude-users-by-race) that excluded people by ethnic affinity, which is illegal for housing ads in the US. Facebook also let advertisers target interests relating to religion, sexual orientation and politics until it [removed those options](https://www.facebook.com/business/news/removing-certain-ad-targeting-options-and-expanding-our-ad-controls) in 2022.
+
+It did know who its users were, but none of this needed their names. If you're the one being shown different ads or content, I'm not sure it's much comfort that a platform only knows you as `8f3a1c`.
+
+## Now, with AI
+
+Checking something like that Friday gap used to take some work. You'd need to know enough statistics and code to load the data, group it by user and look for patterns.
+
+These days you can pretty much upload the CSV to ChatGPT, ask whether any users go quiet every Friday evening, and it'll write and run the analysis for you. Anyone with a hunch about the people in your data can check it.
+
+## Years from now
+
+<StickyNote color="rose" label="Harvest now, decrypt later">
+  Someone can keep a copy of encrypted data today in the hope that a
+  future quantum computer will let them
+  [decrypt it](https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography).
+</StickyNote>
+
+AOL deleted its search data three days after releasing it, but it had already been copied. You can still download it from [mirror sites](https://en.wikipedia.org/wiki/AOL_search_log_release). Storage is cheap, so a copy can sit on someone's drive for years. If another dataset comes out with a user ID or a pattern of timestamps they can match to yours, they can put the two together. The original dataset hasn't changed, but what someone can learn from it has.
+
+## Before you release it
+
+Think about what someone could work out from your data, both now and in five or ten years. If you're releasing anything at the level of individual users, it's worth reading up on [differential privacy](https://en.wikipedia.org/wiki/Differential_privacy) and [k-anonymity](https://en.wikipedia.org/wiki/K-anonymity). Differential privacy adds a controlled amount of random noise to the numbers you publish, so no single person's data changes them much. K-anonymity makes sure every record matches at least a few others on the details someone could identify them by, though that's hard to do with detailed activity data like timestamps.
+
+Sometimes the fix is simple. If the people using your data only need to know how many users were active on a given day, give them that number instead of individual timestamps like the ones in that table.
